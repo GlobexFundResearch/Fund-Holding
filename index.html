@@ -214,7 +214,7 @@ header {
 .tag { font-size: 11.5px; color: var(--text-2); background: var(--surface-2); border-radius: 4px; padding: 1px 8px; }
 .tag b { font-weight: 600; color: var(--text); }
 .tag.etf { color: var(--etf); background: var(--etf-bg); font-weight: 500; }
-.fd-asof { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.fd-asof { font-size: 12px; color: var(--muted); margin-left: 4px; white-space: nowrap; }
 .fd-asof b { color: var(--text-2); font-weight: 500; }
 
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 0 18px; }
@@ -232,6 +232,20 @@ header {
 /* holdings rows */
 .hrow { display: grid; grid-template-columns: 24px minmax(0, 1fr) 70px; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .hrow:last-of-type { border-bottom: none; }
+@media (min-width: 721px) {
+  .hold-grid.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; column-gap: 28px; }
+  .hold-grid.two .hrow:nth-child(n) { border-bottom: 1px solid var(--border); }
+  .hold-grid + .sec-note { margin-top: 6px; padding-top: 8px; }
+  .fd-seg { margin-bottom: 6px; }
+  .hold-grid .hrow { padding: 5px 0; grid-template-columns: 22px minmax(0, 1fr) 62px; gap: 8px; }
+  .hold-grid .h-co { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+  .hold-grid .h-sub { margin-top: 2px; }
+  .hold-grid .h-val { font-size: 12.5px; }
+  .fd { padding: 18px 20px; }
+  .kpis { margin: 12px 0 14px; }
+  .kpi { padding: 8px 12px; }
+  .kpi-v { font-size: 17px; }
+}
 .h-rank { font-size: 11.5px; color: var(--muted); padding-top: 1px; font-variant-numeric: tabular-nums; }
 .h-co { font-size: 13px; font-weight: 500; word-break: break-word; }
 .h-sub { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
@@ -753,8 +767,8 @@ function renderDetail() {
       ${f.mnemonic ? `<span class="tag">Mnemonic <b>${esc(f.mnemonic)}</b></span>` : ''}
       ${f.classification ? `<span class="tag">${esc(f.classification)}</span>` : ''}
       ${f.isin ? `<span class="tag">ISIN <b>${esc(f.isin)}</b></span>` : ''}
+      <span class="fd-asof">${t('asOf')} <b>${fmtDate(f.date)}</b></span>
     </div>
-    <div class="fd-asof">${t('asOf')} <b>${fmtDate(f.date)}</b></div>
     <div class="kpis">
       ${kpi('Top 10 holdings', fmtPct(f.top10))}
       ${kpi('Top 20 holdings', fmtPct(f.top20))}
@@ -797,8 +811,11 @@ function renderSeg() {
 function holdingsHTML(f) {
   if (!f.holdings.length) return `<div class="none">${t('noHold')}</div>`;
   const max = Math.max(...f.holdings.map(h => h.pct || 0), 0.0001);
-  return f.holdings.map((h, i) => `
-    <div class="hrow">
+  // desktop: 2 columns (1–10 | 11–20) so the whole list fits without scrolling
+  const twoCol = f.holdings.length > 6;
+  const rows = Math.ceil(f.holdings.length / 2);
+  return `<div class="hold-grid${twoCol ? ' two' : ''}" style="--rows:${rows}">` + f.holdings.map((h, i) => `
+    <div class="hrow" title="${esc(h.company)}">
       <span class="h-rank">${i + 1}</span>
       <div style="min-width:0">
         <div class="h-co">${esc(h.company || '—')}</div>
@@ -808,7 +825,7 @@ function holdingsHTML(f) {
         </div>
       </div>
       <span class="h-val">${fmtPct(h.pct)}</span>
-    </div>`).join('') + `
+    </div>`).join('') + `</div>
     <div class="sec-note">
       <span>${t('top10Sum')} <b>${fmtPct(f.top10)}</b></span>
       <span>${t('top20Sum')} <b>${fmtPct(f.top20)}</b></span>
