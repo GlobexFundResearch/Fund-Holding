@@ -1011,14 +1011,85 @@ function pieHover(e, on) {
 const CMP_MAX = 5;
 const LETTERS = 'ABCDE';
 // the same company under different tickers -> counted as one name (edit this list as needed)
-const ALIASES = [
-  { name: 'Alphabet (GOOG / GOOGL)', tickers: ['GOOG.OQ', 'GOOGL.OQ'] },
-  { name: 'TSMC (2330.TW / TSM.N)', tickers: ['2330.TW', 'TSM.N'] },
-  { name: 'ASML (ASML.AS / ASML.OQ)', tickers: ['ASML.AS', 'ASML.OQ'] },
-  { name: 'Alibaba (9988.HK / BABA.N)', tickers: ['9988.HK', 'BABA.N'] },
-  { name: 'Novo Nordisk (NOVOb.CO / NVO.N)', tickers: ['NOVOB.CO', 'NVO.N'] },
-  { name: 'Samsung Electronics (005930.KS / 005935.KS)', tickers: ['005930.KS', '005935.KS'] },
+// one line per company: [display name, ...tickers]. Edit freely; matching ignores upper/lower case.
+// Not merged on purpose: preferred shares / bonds of the same issuer, and look-alike names
+// (Siemens AG vs Siemens Ltd India, Tencent vs Tencent Music, Itau Unibanco vs Itausa, ...).
+const ALIAS_LIST = [
+  // share classes
+  ['Alphabet', 'GOOG.OQ', 'GOOGL.OQ'],
+  ['Samsung Electronics', '005930.KS', '005935.KS', '0593xq.L'],
+  ['Atlas Copco', 'ATCOa.ST', 'ATCOb.ST'],
+  ['Epiroc', 'EPIRa.ST', 'EPIRb.ST'],
+  ['Petrobras', 'PETR3.SA', 'PETR4.SA', 'PBR.N', 'PBRa.N'],
+  // ADR / GDR + home listing
+  ['TSMC', '2330.TW', 'TSM.N'],
+  ['SK Hynix', '000660.KS', 'SKHY.OQ', 'HYNIX.LU'],
+  ['ASE Technology', '3711.TW', 'ASX.N'],
+  ['UMC', '2303.TW', 'UMC.N'],
+  ['ASML', 'ASML.AS', 'ASML.OQ'],
+  ['Alibaba', '9988.HK', 'BABA.N'],
+  ['Baidu', '9888.HK', 'BIDU.OQ'],
+  ['NetEase', '9999.HK', 'NTES.OQ'],
+  ['Trip.com', '9961.HK', 'TCOM.OQ'],
+  ['Bilibili', '9626.HK', 'BILI.OQ'],
+  ['H World', '1179.HK', 'HTHT.OQ'],
+  ['GDS', '9698.HK', 'GDS.OQ'],
+  ['BeOne Medicines', '6160.HK', 'ONC.OQ'],
+  ['HDFC Bank', 'HDBK.NS', 'HDB.N'],
+  ['ICICI Bank', 'ICBK.NS', 'IBN.N'],
+  ['Infosys', 'INFY.NS', 'INFY.N'],
+  ['HSBC', 'HSBA.L', 'HSBC.N'],
+  ['SAP', 'SAPG.DE', 'SAP.N'],
+  ['Novartis', 'NOVN.S', 'NVS.N'],
+  ['Roche', 'ROPC.S', 'RHHBY.PK'],
+  ['Novo Nordisk', 'NOVOb.CO', 'NVO.N'],
+  ['STMicroelectronics', 'STMMI.MI', 'STM.N'],
+  ['argenx', 'ARGX.BR', 'ARGX.OQ'],
+  ['Genmab', 'GMAB.CO', 'GMAB.OQ'],
+  ['Nokia', 'NOKIA.HE', 'NOK.N'],
+  ['Komatsu', '6301.T', 'KMTUY.PK'],
+  ['Woodside Energy', 'WDS.AX', 'WDS.N'],
+  ['Telkom Indonesia', 'TLKM.JK', 'TLK.N'],
+  ['Gold Fields', 'GFIJ.J', 'GFI.N'],
+  ['Harmony Gold', 'HARJ.J', 'HMY.N'],
+  ['SQM', 'SQM-B.SN', 'SQM.N'],
+  ['Bradesco', 'BBDC4.SA', 'BBD.N'],
+  ['Itau Unibanco', 'ITUB4.SA', 'ITUB.N'],
+  ['Sabesp', 'SBSP3.SA', 'SBS.N'],
+  ['FEMSA', 'FEMSAUBD.MX', 'FMX.N'],
+  // same company, another exchange line
+  ['Kingspan', 'KRX.I', 'KSP.I'],
+  ['Unilever', 'ULVR.L', 'UNAa.TQEd'],
+  ['Wise', 'WISEb.UNL', 'WSE.OQ'],
+  ['Haier Smart Home', '6690.HK', '690D.DE'],
+  // China A-share + H-share
+  ['BYD', '002594.SZ', '1211.HK'],
+  ['CATL', '300750.SZ', '3750.HK'],
+  ['ICBC', '601398.SS', '1398.HK'],
+  ['Bank of China', '601988.SS', '3988.HK'],
+  ['China Construction Bank', '601939.SS', '0939.HK'],
+  ['Agricultural Bank of China', '601288.SS', '1288.HK'],
+  ['China Merchants Bank', '600036.SS', '3968.HK'],
+  ['Ping An Insurance', '601318.SS', '2318.HK'],
+  ['China Pacific Insurance', '601601.SS', '2601.HK'],
+  ['PICC Group', '601319.SS', '1339.HK'],
+  ['PetroChina', '601857.SS', '0857.HK'],
+  ['SMIC', '688981.SS', '0981.HK'],
+  ['Hua Hong Semiconductor', '688347.SS', '1347.HK'],
+  ['Zijin Mining', '601899.SS', '2899.HK'],
+  ['Midea', '000333.SZ', '0300.HK'],
+  ['CITIC Securities', '600030.SS', '6030.HK'],
+  ['WuXi AppTec', '603259.SS', '2359.HK'],
+  ['Weichai Power', '000338.SZ', '2338.HK'],
+  ['Fuyao Glass', '600660.SS', '3606.HK'],
+  ['Zhongji Innolight', '300308.SZ', '3308.HK'],
+  ['Montage Technology', '688008.SS', '6809.HK'],
+  ['GigaDevice', '603986.SS', '3986.HK'],
+  ['Huaqin', '603296.SS', '3296.HK'],
+  ['Chaozhou Three-Circle', '300408.SZ', '6951.HK'],
+  ['Guangdong Dtech', '301377.SZ', '1377.HK'],
 ];
+const ALIASES = ALIAS_LIST.map(([label, ...tickers]) => ({ name: `${label} (${tickers.join(' / ')})`, tickers }));
 const ALIAS_OF = new Map();
 ALIASES.forEach(a => a.tickers.forEach(tk => ALIAS_OF.set(tk.toUpperCase(), a)));
 
