@@ -172,7 +172,7 @@ header {
 .count-pill { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 
 /* ── Funds tab: list + detail ── */
-.split { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 14px; margin: 14px 20px 60px; align-items: start; }
+.split { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 14px; margin: 14px 20px 96px; align-items: start; }
 .fl { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; min-width: 0; }
 .fl-bar {
   position: sticky; top: var(--sticky-offset); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -180,13 +180,80 @@ header {
 }
 .fl-title { font-size: 12px; font-weight: 600; color: var(--text-2); }
 .fl-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: center;
   padding: 9px 12px 9px 9px; border-top: 1px solid var(--border); border-left: 3px solid transparent; cursor: pointer;
   scroll-margin-top: calc(var(--sticky-offset) + 50px); scroll-margin-bottom: 20px;
 }
 .fl-row:first-child { border-top: none; }
 .fl-row:hover { background: var(--hover); }
 .fl-row.on { background: var(--accent-bg); border-left-color: var(--accent); }
+.fl-row.picked .fl-code .c { color: var(--accent-fg); }
+.row-chk { width: 15px; height: 15px; margin: 0; cursor: pointer; accent-color: var(--accent); }
+.row-chk:disabled { cursor: not-allowed; opacity: .35; }
+
+/* ── Compare bar (bottom) ── */
+#cmp-bar {
+  position: fixed; left: 50%; bottom: 16px; z-index: 300; width: min(560px, calc(100% - 24px));
+  background: var(--surface); padding: 8px 8px 8px 16px; border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow-pop);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  transform: translate(-50%, calc(100% + 24px)); opacity: 0; pointer-events: none; transition: transform .22s ease, opacity .18s ease;
+}
+#cmp-bar.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+#cmp-bar.mode { border-color: var(--accent); }
+.cmp-bar-text { font-size: 13px; font-weight: 500; }
+.cmp-bar-text .hint { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+.cmp-bar-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.cmp-btn { height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid transparent; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.cmp-btn.pri { background: var(--accent); color: var(--on-accent); }
+.cmp-btn.pri:hover { filter: brightness(1.08); }
+.cmp-btn.pri:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.cmp-btn.sec { background: transparent; color: var(--text-2); border-color: var(--border); }
+.cmp-btn.sec:hover { background: var(--hover); }
+body.fd-open #cmp-bar { opacity: 0; pointer-events: none; }
+@media (min-width: 721px) { body.has-cmp .fd { max-height: calc(100vh - var(--sticky-offset) - 96px); } }
+
+/* ── Compare view (in the detail panel) ── */
+.lt { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--accent-bg); color: var(--accent-fg); font-size: 11px; font-weight: 600; flex-shrink: 0; }
+.cmp-funds { margin: 12px 0 4px; border: 1px solid var(--border); border-radius: 10px; }
+.cf { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 26px; gap: 10px; align-items: center; padding: 7px 10px; border-top: 1px solid var(--border); }
+.cf:first-child { border-top: none; }
+.cf-name { border: none; background: none; padding: 0; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.cf-name:hover { color: var(--accent-fg); text-decoration: underline; }
+.cf-sub { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-shared { text-align: right; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.cf-shared b { display: block; font-size: 13px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cf-x { width: 26px; height: 26px; display: grid; place-items: center; border: none; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.cf-x:hover { background: var(--surface-2); color: var(--text); }
+.cf-x .ico { width: 13px; height: 13px; }
+.cmp-h { font-size: 12.5px; font-weight: 600; color: var(--text-2); margin: 18px 0 8px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.cmp-h .hint { font-weight: 400; color: var(--muted); font-size: 11px; }
+.cmp-scroll { overflow-x: auto; }
+.mx { border-collapse: separate; border-spacing: 3px; font-size: 12px; }
+.mx th { font-weight: 600; color: var(--text-2); padding: 2px 4px; text-align: center; }
+.mx td { min-width: 78px; padding: 6px 8px; border-radius: 6px; text-align: center; font-variant-numeric: tabular-nums; }
+.mx td b { display: block; font-size: 13px; font-weight: 600; }
+.mx td span { font-size: 10.5px; color: var(--text-2); }
+.mx td.diag { color: var(--muted); background: var(--surface-2); }
+.pair-one { display: flex; align-items: baseline; gap: 10px; font-size: 12.5px; color: var(--text-2); }
+.pair-one b { font-size: 20px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.combo { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); font-size: 12.5px; }
+.combo:first-of-type { border-top: none; }
+.combo-l { display: flex; gap: 3px; }
+.combo-n { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.combo-names { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.ct { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+.ct th { font-size: 11px; font-weight: 500; color: var(--muted); padding: 6px 6px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; vertical-align: bottom; }
+.ct th:first-child { text-align: left; }
+.ct th .lt { margin-left: auto; }
+.ct th .thn { display: block; max-width: 92px; margin-left: auto; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; margin-top: 3px; }
+.ct td { padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ct td:first-child { text-align: left; white-space: normal; min-width: 180px; }
+.ct td.w { font-weight: 600; border-radius: 4px; }
+.ct td.w.no { color: var(--muted); font-weight: 400; }
+.ct td.held { color: var(--text-2); font-size: 11.5px; }
+.ct .st-co { font-weight: 500; }
+.ct .st-tk { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 1px; }
+.ct tr.div td { background: var(--surface-2); color: var(--text-2); font-size: 11.5px; font-weight: 600; text-align: left; border-bottom: none; padding: 6px 8px; }
 .fl-main { min-width: 0; }
 .fl-code { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .fl-code .c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -355,7 +422,7 @@ header {
   .kbd { display: none; }
   .fb-more { display: flex; gap: 8px; align-items: center; width: 100%; overflow-x: auto; scrollbar-width: none; }
   .fb-more::-webkit-scrollbar { display: none; }
-  .split { display: block; margin: 12px 12px 60px; }
+  .split { display: block; margin: 12px 12px 96px; }
   .fd {
     position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 600; max-height: 88vh;
     border-radius: 18px 18px 0 0; padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
@@ -497,6 +564,14 @@ header {
   </div>
 </div>
 
+<div id="cmp-bar" aria-live="polite">
+  <span class="cmp-bar-text" id="cmp-bar-label"></span>
+  <div class="cmp-bar-actions">
+    <button type="button" class="cmp-btn sec" id="cmp-clear" data-i18n="cmpClear"></button>
+    <button type="button" class="cmp-btn pri" id="cmp-go"></button>
+  </div>
+</div>
+
 <script src="fund_data.js"></script>
 <script>
 'use strict';
@@ -529,7 +604,19 @@ const I18N = {
     all: 'ทั้งหมด', allCls: 'ทุก Classification',
     noFile: 'ไม่พบไฟล์ <b>fund_data.js</b><br>ให้รันมาโคร ExportFundHoldingsToJS ใน Excel ก่อน แล้ววางไฟล์ไว้โฟลเดอร์เดียวกับหน้านี้',
     noMatch: 'ไม่พบกองทุนที่ตรงกับเงื่อนไข',
-    pick: 'เลือกกองทุนจากรายการด้านซ้าย<br>เพื่อดู Holdings, สัดส่วนประเทศ และอุตสาหกรรม',
+    pick: 'เลือกกองทุนจากรายการด้านซ้าย<br>เพื่อดู Holdings, สัดส่วนประเทศ และอุตสาหกรรม<br><br>หรือติ๊ก ☐ หน้าชื่อกองทุน 2–5 กอง<br>เพื่อเปรียบเทียบหุ้นที่ซ้ำกัน',
+    cmpChk: 'เลือกเพื่อเปรียบเทียบ', cmpMax: 'เลือกได้สูงสุด 5 กอง',
+    cmpSel: n => `เลือกเปรียบเทียบ ${n} / 5 กอง`, cmpNeed: 'ติ๊กอย่างน้อย 2 กอง', cmpFull: 'ครบ 5 กองแล้ว',
+    cmpGo: 'เปรียบเทียบ', cmpExit: 'ปิดการเปรียบเทียบ', cmpClear: 'ล้าง',
+    cmpTitle: n => `เปรียบเทียบ ${n} กองทุน`, cmpSub: 'หุ้นที่ซ้ำกันใน Top 20 holdings ของกองที่เลือก',
+    cmpShared: c => `ซ้ำกับกองอื่น ${c} ตัว`, openFund: 'ดูรายละเอียดกองนี้', remove: 'เอาออก',
+    kAll: n => `ถือร่วมกันครบ ${n} กอง`, kTotal: 'หุ้นทั้งหมด (ไม่นับซ้ำ)', k2: 'ซ้ำอย่างน้อย 2 กอง', kTop: 'Overlap สูงสุด', kNames: n => `${n} ตัว`,
+    secPairs: 'Overlap รายคู่', pairsHint: '= ผลรวมของ % ที่น้อยกว่า ในหุ้นที่ทั้งคู่ถือร่วมกัน', pairCnt: n => `ซ้ำ ${n} ตัว`,
+    secCombo: 'ซ้ำกันแบบไหน', comboHint: 'จัดกลุ่มตามชุดกองที่ถือหุ้นตัวเดียวกัน',
+    comboNone: 'ไม่มีหุ้นที่ซ้ำกันใน Top 20 ของกองที่เลือก',
+    secTable: 'หุ้นทั้งหมดในกองที่เลือก', secTableHint: 'ตัวที่ซ้ำกันอยู่ด้านบน เรียงตามจำนวนกองที่ถือ แล้วตาม % รวม',
+    thStock: 'หุ้น', thHeld: 'ถือ', onlyOne: n => `ถือเพียงกองเดียว (${n} ตัว)`,
+    cmpNote: 'คิดจาก Top 20 holdings ของแต่ละกองเท่านั้น หุ้นที่อยู่นอก Top 20 จะไม่ถูกนับ ดังนั้น Overlap จริงอาจสูงกว่านี้ · บริษัทเดียวกันที่ต่าง Ticker (เช่น GOOG / GOOGL, TSMC 2330.TW / TSM.N) นับเป็นตัวเดียว · รายการที่ไม่มี Ticker (เช่น เงินสด) ไม่นำมาจับคู่ · วันที่ข้อมูลของแต่ละกองอาจไม่ตรงกัน',
     close: 'ปิด', topCountry: 'ประเทศหลัก', topSector: 'อุตสาหกรรมหลัก',
     segH: 'Holdings', segC: 'ประเทศ', segS: 'อุตสาหกรรม',
     noHold: 'ไม่มีข้อมูล Holdings ของกองทุนนี้', tkTitle: 'ดูว่ากองทุนไหนถือตัวนี้บ้าง', noTk: 'ไม่มี Ticker',
@@ -560,7 +647,19 @@ const I18N = {
     all: 'All', allCls: 'All classifications',
     noFile: '<b>fund_data.js</b> not found<br>Run the ExportFundHoldingsToJS macro in Excel and keep the file in the same folder as this page',
     noMatch: 'No funds match these filters',
-    pick: 'Pick a fund from the list<br>to see its holdings, country and sector breakdown',
+    pick: 'Pick a fund from the list<br>to see its holdings, country and sector breakdown<br><br>or tick ☐ 2–5 funds<br>to compare their overlapping holdings',
+    cmpChk: 'Select to compare', cmpMax: 'You can compare up to 5 funds',
+    cmpSel: n => `${n} / 5 funds selected`, cmpNeed: 'Tick at least 2 funds', cmpFull: 'Maximum reached',
+    cmpGo: 'Compare', cmpExit: 'Close compare', cmpClear: 'Clear',
+    cmpTitle: n => `Comparing ${n} funds`, cmpSub: 'Overlapping names in the selected funds’ top 20 holdings',
+    cmpShared: c => `${c} shared name${c === 1 ? '' : 's'}`, openFund: 'Open this fund', remove: 'Remove',
+    kAll: n => `Held by all ${n} funds`, kTotal: 'Unique names in total', k2: 'Held by 2+ funds', kTop: 'Highest overlap', kNames: n => `${n} name${n === 1 ? '' : 's'}`,
+    secPairs: 'Pairwise overlap', pairsHint: '= sum of the smaller weight in each name both funds hold', pairCnt: n => `${n} shared`,
+    secCombo: 'How they overlap', comboHint: 'grouped by the set of funds holding the same name',
+    comboNone: 'No overlapping names in the selected funds’ top 20',
+    secTable: 'All holdings of the selected funds', secTableHint: 'shared names first, by number of funds then total weight',
+    thStock: 'Stock', thHeld: 'Held', onlyOne: n => `Held by one fund only (${n})`,
+    cmpNote: 'Based on each fund’s top 20 holdings only, so names outside the top 20 are not counted and the real overlap may be higher · The same company under different tickers (e.g. GOOG / GOOGL, TSMC 2330.TW / TSM.N) counts as one name · Lines without a ticker (e.g. cash) are never matched · Data dates may differ between funds',
     close: 'Close', topCountry: 'Top country', topSector: 'Top sector',
     segH: 'Holdings', segC: 'Countries', segS: 'Sectors',
     noHold: 'No holdings data for this fund', tkTitle: 'See which funds hold this', noTk: 'No ticker',
@@ -593,7 +692,7 @@ function applyStatic() {
 function setLang(l) {
   LANG = l; store.set('fhLang', l);
   applyStatic(); buildFundFilters();
-  renderFundList(); renderDetail(); renderLookup(); updateOffset();
+  renderFundList(); renderPanel(); renderLookup(); updateOffset();
 }
 $$('.lang-toggle button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 
@@ -645,6 +744,7 @@ const isMag7 = tk => MAG7.has(String(tk || '').toUpperCase().split(/[.\s]/)[0]);
 const S = {
   tab: 'funds',
   fq: '', ftype: '', fcls: '', fsort: 'name', sel: null, seg: 'holdings', list: [],
+  cmp: [], mode: 'detail',   // funds ticked for comparison; right panel shows 'detail' or 'compare'
   chart: store.get('fhChart') === 'pie' ? 'pie' : 'bar',
   lq: '', mag7: false, lsort: 'pct', llimit: 0, lshown: 300,
 };
@@ -668,6 +768,7 @@ function switchTab(tab) {
   $('#tab-funds').hidden = tab !== 'funds';
   $('#tab-lookup').hidden = tab !== 'lookup';
   closeSheet();
+  updateCmpBar();
   updateOffset();
 }
 $$('.tab-btn').forEach(b => b.onclick = () => { switchTab(b.dataset.tab); window.scrollTo(0, 0); });
@@ -716,8 +817,12 @@ function renderFundList() {
 
   if (!RAW) { $('#fl-list').innerHTML = `<div class="state-msg">${t('noFile')}</div>`; return; }
   if (!list.length) { $('#fl-list').innerHTML = `<div class="state-msg">${t('noMatch')}</div>`; return; }
-  $('#fl-list').innerHTML = list.map(f => `
-    <div class="fl-row${f.id === S.sel ? ' on' : ''}" data-id="${f.id}">
+  const full = S.cmp.length >= CMP_MAX;
+  $('#fl-list').innerHTML = list.map(f => {
+    const picked = S.cmp.includes(f.id);
+    return `
+    <div class="fl-row${f.id === S.sel && S.mode === 'detail' ? ' on' : ''}${picked ? ' picked' : ''}" data-id="${f.id}">
+      <input type="checkbox" class="row-chk" ${picked ? 'checked' : ''} ${full && !picked ? `disabled title="${t('cmpMax')}"` : `title="${t('cmpChk')}"`} aria-label="${t('cmpChk')}">
       <div class="fl-main">
         <div class="fl-code"><span class="c">${esc(f.name)}</span>${f.mnemonic ? `<span class="mn">${esc(f.mnemonic)}</span>` : ''}</div>
         <div class="fl-name">${esc(f.underlying || f.classification || '')}</div>
@@ -728,14 +833,17 @@ function renderFundList() {
           : `<div class="fl-type${f.type === 'ETF' ? ' etf' : ''}">${esc(f.type)}</div>`}
         <div class="fl-date">${fmtDate(f.date)}</div>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 function selectFund(id, { open = true, scroll = false } = {}) {
   if (!FUNDS[id]) return;
   S.sel = id;
+  S.mode = 'detail';
   $$('#fl-list .fl-row').forEach(r => r.classList.toggle('on', +r.dataset.id === id));
   renderDetail();
+  updateCmpBar();
   $('#fd').scrollTop = 0;
   if (scroll) { const row = $(`#fl-list .fl-row[data-id="${id}"]`); if (row) row.scrollIntoView({ block: 'nearest' }); }
   if (open && isMobile()) document.body.classList.add('fd-open');
@@ -899,6 +1007,182 @@ function pieHover(e, on) {
   } else { n.textContent = n.dataset.lead; v.textContent = v.dataset.lead; }
 }
 
+/* ═════════ Compare (overlapping holdings) ═════════ */
+const CMP_MAX = 5;
+const LETTERS = 'ABCDE';
+// the same company under different tickers -> counted as one name (edit this list as needed)
+const ALIASES = [
+  { name: 'Alphabet (GOOG / GOOGL)', tickers: ['GOOG.OQ', 'GOOGL.OQ'] },
+  { name: 'TSMC (2330.TW / TSM.N)', tickers: ['2330.TW', 'TSM.N'] },
+  { name: 'ASML (ASML.AS / ASML.OQ)', tickers: ['ASML.AS', 'ASML.OQ'] },
+  { name: 'Alibaba (9988.HK / BABA.N)', tickers: ['9988.HK', 'BABA.N'] },
+  { name: 'Novo Nordisk (NOVOb.CO / NVO.N)', tickers: ['NOVOB.CO', 'NVO.N'] },
+  { name: 'Samsung Electronics (005930.KS / 005935.KS)', tickers: ['005930.KS', '005935.KS'] },
+];
+const ALIAS_OF = new Map();
+ALIASES.forEach(a => a.tickers.forEach(tk => ALIAS_OF.set(tk.toUpperCase(), a)));
+
+function compareData(ids) {
+  const funds = ids.map(id => FUNDS[id]);
+  const map = new Map();
+  funds.forEach((f, fi) => f.holdings.forEach(h => {
+    const alias = h.ticker ? ALIAS_OF.get(h.ticker.toUpperCase()) : null;
+    const key = alias ? 'A:' + alias.name : h.ticker ? 'T:' + h.ticker.toUpperCase() : `X:${fi}:${h.company}`;   // no ticker: never matched
+    let e = map.get(key);
+    if (!e) { e = { alias, company: alias ? alias.name : h.company, tickers: new Set(), w: funds.map(() => null) }; map.set(key, e); }
+    if (h.ticker) e.tickers.add(h.ticker);
+    e.w[fi] = (e.w[fi] || 0) + (h.pct || 0);
+  }));
+  const rows = [...map.values()];
+  rows.forEach(e => {
+    e.n = e.w.filter(v => v != null).length;
+    e.sum = e.w.reduce((s, v) => s + (v || 0), 0);
+  });
+  rows.sort((a, b) => b.n - a.n || b.sum - a.sum);
+  const shared = rows.filter(e => e.n >= 2);
+
+  // pairwise overlap = sum of the smaller weight in each name both hold
+  const pairs = [];
+  for (let i = 0; i < funds.length; i++) for (let j = i + 1; j < funds.length; j++) {
+    let ov = 0, cnt = 0;
+    shared.forEach(e => { if (e.w[i] != null && e.w[j] != null) { ov += Math.min(e.w[i], e.w[j]); cnt++; } });
+    pairs.push({ i, j, ov, cnt });
+  }
+  // which sets of funds share names
+  const cm = new Map();
+  shared.forEach(e => {
+    const idx = e.w.map((v, i) => v != null ? i : -1).filter(i => i >= 0);
+    const k = idx.join(',');
+    if (!cm.has(k)) cm.set(k, { idx, items: [] });
+    cm.get(k).items.push(e);
+  });
+  const combos = [...cm.values()].sort((a, b) => b.idx.length - a.idx.length || b.items.length - a.items.length);
+  // per fund: how much of it sits in names shared with another selected fund
+  const perFund = funds.map((f, fi) => {
+    let w = 0, c = 0;
+    shared.forEach(e => { if (e.w[fi] != null) { w += e.w[fi]; c++; } });
+    return { w, c };
+  });
+  return { funds, rows, shared, pairs, combos, perFund };
+}
+
+const heat = (v, max) => v == null || v <= 0 || max <= 0 ? '' : `background:color-mix(in srgb, var(--accent) ${(6 + 30 * v / max).toFixed(0)}%, transparent)`;
+
+function renderCompare() {
+  const D = compareData(S.cmp);
+  const n = D.funds.length;
+  const L = i => `<span class="lt">${LETTERS[i]}</span>`;
+  const allN = D.shared.filter(e => e.n === n).length;
+  const best = D.pairs.reduce((b, p) => (!b || p.ov > b.ov) ? p : b, null);
+
+  const fundsHTML = D.funds.map((f, i) => `
+    <div class="cf">
+      ${L(i)}
+      <div style="min-width:0">
+        <button type="button" class="cf-name" data-open="${f.id}" title="${t('openFund')}">${esc(f.name)}</button>
+        <div class="cf-sub">${esc(f.underlying || f.classification)} · ${t('asOf')} ${fmtDate(f.date)}</div>
+      </div>
+      <div class="cf-shared"><b>${fmtPct(D.perFund[i].w)}</b>${t('cmpShared', D.perFund[i].c)}</div>
+      <button type="button" class="cf-x" data-rm="${f.id}" aria-label="${t('remove')}" title="${t('remove')}">${ICO_X}</button>
+    </div>`).join('');
+
+  // pairwise overlap: one line for 2 funds, a matrix for 3+
+  let pairsHTML;
+  if (n === 2) {
+    const p = D.pairs[0];
+    pairsHTML = `<div class="pair-one">${L(0)}↔${L(1)} <b>${fmtPct(p.ov)}</b> ${t('pairCnt', p.cnt)}</div>`;
+  } else {
+    const maxOv = Math.max(...D.pairs.map(p => p.ov), 0.0001);
+    const get = (i, j) => D.pairs.find(p => p.i === Math.min(i, j) && p.j === Math.max(i, j));
+    pairsHTML = `<div class="cmp-scroll"><table class="mx">
+      <tr><th></th>${D.funds.map((f, j) => `<th title="${esc(f.name)}">${L(j)}</th>`).join('')}</tr>
+      ${D.funds.map((f, i) => `<tr><th title="${esc(f.name)}">${L(i)}</th>${D.funds.map((g, j) => {
+        if (i === j) return `<td class="diag">—</td>`;
+        const p = get(i, j);
+        return `<td style="${heat(p.ov, maxOv)}"><b>${fmtPct(p.ov, 1)}</b><span>${t('pairCnt', p.cnt)}</span></td>`;
+      }).join('')}</tr>`).join('')}
+    </table></div>`;
+  }
+
+  const combosHTML = D.combos.length ? D.combos.map(c => `
+    <div class="combo">
+      <span class="combo-l">${c.idx.map(L).join('')}</span>
+      <span class="combo-n">${t('kNames', c.items.length)}</span>
+      <span class="combo-names" title="${esc(c.items.map(e => e.company).join(', '))}">${esc(c.items.map(e => e.alias ? e.alias.name.split(' (')[0] : ([...e.tickers][0] || e.company)).join(', '))}</span>
+    </div>`).join('') : `<div class="none" style="padding:10px 0">${t('comboNone')}</div>`;
+
+  const maxW = Math.max(...D.rows.flatMap(e => e.w.map(v => v || 0)), 0.0001);
+  const firstSingle = D.rows.findIndex(e => e.n < 2);
+  const singles = firstSingle < 0 ? 0 : D.rows.length - firstSingle;
+  const rowHTML = (e, k) => `
+    ${k === firstSingle ? `<tr class="div"><td colspan="${n + 2}">${t('onlyOne', singles)}</td></tr>` : ''}
+    <tr>
+      <td><div class="st-co">${esc(e.company || '—')}</div>
+        <div class="st-tk">${[...e.tickers].map(tk => `<button type="button" class="tk" data-tk="${esc(tk)}" title="${t('tkTitle')}">${esc(tk)}</button>`).join('') || `<span class="no-tk">${t('noTk')}</span>`}</div></td>
+      ${e.w.map(v => v == null ? `<td class="w no">—</td>` : `<td class="w" style="${heat(v, maxW)}">${fmtPct(v)}</td>`).join('')}
+      <td class="held">${e.n}/${n}</td>
+    </tr>`;
+
+  $('#fd').innerHTML = `
+    <div class="fd-top">
+      <div style="min-width:0">
+        <div class="fd-code">${t('cmpTitle', n)}</div>
+        <div class="fd-name">${t('cmpSub')}</div>
+      </div>
+      <button type="button" class="fd-close" aria-label="${t('close')}">${ICO_X}</button>
+    </div>
+    <div class="cmp-funds">${fundsHTML}</div>
+    <div class="kpis">
+      ${kpi(t('kAll', n), t('kNames', allN))}
+      ${kpi(t('k2'), t('kNames', D.shared.length))}
+      ${kpi(t('kTop'), best ? fmtPct(best.ov) : '—', best ? `${LETTERS[best.i]} ↔ ${LETTERS[best.j]} · ${t('pairCnt', best.cnt)}` : '')}
+      ${kpi(t('kTotal'), t('kNames', D.rows.length))}
+    </div>
+    <div class="cmp-h">${t('secPairs')} <span class="hint">${t('pairsHint')}</span></div>
+    ${pairsHTML}
+    <div class="cmp-h">${t('secCombo')} <span class="hint">${t('comboHint')}</span></div>
+    <div>${combosHTML}</div>
+    <div class="cmp-h">${t('secTable')} <span class="hint">${t('secTableHint')}</span></div>
+    <div class="cmp-scroll"><table class="ct">
+      <thead><tr><th>${t('thStock')}</th>${D.funds.map((f, i) => `<th title="${esc(f.name)}">${L(i)}<span class="thn">${esc(f.name)}</span></th>`).join('')}<th>${t('thHeld')}</th></tr></thead>
+      <tbody>${D.rows.map(rowHTML).join('')}</tbody>
+    </table></div>
+    <div class="sec-note"><span>${t('cmpNote')}</span></div>`;
+}
+
+function renderPanel() {
+  if (S.mode === 'compare' && S.cmp.length >= 2) renderCompare();
+  else { S.mode = 'detail'; renderDetail(); }
+  $$('#fl-list .fl-row').forEach(r => r.classList.toggle('on', S.mode === 'detail' && +r.dataset.id === S.sel));
+  updateCmpBar();
+}
+
+function updateCmpBar() {
+  const bar = $('#cmp-bar'), k = S.cmp.length;
+  bar.classList.toggle('show', k > 0 && S.tab === 'funds');
+  document.body.classList.toggle('has-cmp', k > 0 && S.tab === 'funds');
+  bar.classList.toggle('mode', S.mode === 'compare');
+  $('#cmp-bar-label').innerHTML = `${t('cmpSel', k)}<span class="hint">${k < 2 ? t('cmpNeed') : k >= CMP_MAX ? t('cmpFull') : ''}</span>`;
+  const go = $('#cmp-go');
+  go.textContent = S.mode === 'compare' ? t('cmpExit') : t('cmpGo');
+  go.disabled = S.mode !== 'compare' && k < 2;
+}
+
+function toggleCompare(id, on) {
+  if (on && !S.cmp.includes(id) && S.cmp.length < CMP_MAX) S.cmp.push(id);
+  if (!on) S.cmp = S.cmp.filter(x => x !== id);
+  renderFundList();
+  if (S.mode === 'compare') renderPanel(); else updateCmpBar();
+}
+
+$('#cmp-go').onclick = () => {
+  if (S.mode === 'compare') { S.mode = 'detail'; closeSheet(); }
+  else if (S.cmp.length >= 2) { S.mode = 'compare'; if (isMobile()) document.body.classList.add('fd-open'); }
+  renderPanel();
+  $('#fd').scrollTop = 0;
+};
+$('#cmp-clear').onclick = () => { S.cmp = []; S.mode = 'detail'; renderFundList(); renderPanel(); };
+
 /* events: funds tab */
 $('#f-q').addEventListener('input', debounce(e => { S.fq = e.target.value.trim(); renderFundList(); updateOffset(); }));
 $('#f-q-x').onclick = () => { $('#f-q').value = ''; S.fq = ''; renderFundList(); updateOffset(); $('#f-q').focus(); };
@@ -909,9 +1193,18 @@ $('#f-reset').onclick = () => {
   S.fq = S.ftype = S.fcls = ''; $('#f-q').value = ''; $('#f-cls').value = '';
   renderFundList(); updateOffset();
 };
-$('#fl-list').onclick = e => { const r = e.target.closest('.fl-row'); if (r) selectFund(+r.dataset.id); };
+$('#fl-list').onclick = e => {
+  const r = e.target.closest('.fl-row'); if (!r) return;
+  const chk = e.target.closest('.row-chk');
+  if (chk) { toggleCompare(+r.dataset.id, chk.checked); return; }
+  selectFund(+r.dataset.id);
+};
 $('#fd').onclick = e => {
   if (e.target.closest('.fd-close')) return closeSheet();
+  const op = e.target.closest('[data-open]');
+  if (op) { selectFund(+op.dataset.open, { scroll: true }); $('#fd').scrollTop = 0; return; }
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { toggleCompare(+rm.dataset.rm, false); return; }
   const sg = e.target.closest('[data-seg]');
   if (sg) { S.seg = sg.dataset.seg; renderSeg(); return; }
   const ch = e.target.closest('[data-chart]');
@@ -1069,7 +1362,7 @@ addEventListener('keydown', e => {
 applyStatic();
 buildFundFilters();
 renderFundList();
-renderDetail();
+renderPanel();
 renderLookup();
 updateOffset();
 </script>
