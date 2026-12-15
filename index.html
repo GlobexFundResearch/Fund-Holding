@@ -375,6 +375,13 @@ body.fd-open #cmp-bar { opacity: 0; pointer-events: none; }
 .td-co { font-size: 12.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .td-pct { font-weight: 600; font-variant-numeric: tabular-nums; }
 .td-date { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.c-gtk { width: 38%; } .c-gn { width: 7%; } .c-gsum { width: 16%; }
+.lk-table.grp .c-fund { width: 28%; }
+.g-tks { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.g-tks b { font-weight: 600; color: var(--text); margin-right: 3px; }
+.td-gsum { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.td-gn { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.g-note { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
 .more-wrap { text-align: center; padding: 12px; border-top: 1px solid var(--border); }
 
 /* ── Language toggle ── */
@@ -450,6 +457,8 @@ body.fd-open #cmp-bar { opacity: 0; pointer-events: none; }
   .lk-table td::before { content: attr(data-label); color: var(--muted); font-size: 11px; text-align: left; flex-shrink: 0; }
   .lk-table td.c-fund { display: block; text-align: left; padding-bottom: 6px; }
   .lk-table td.c-fund::before { content: none; }
+  .lk-table td.c-gtk { display: block; text-align: left; padding-bottom: 4px; }
+  .lk-table td.c-gtk::before { content: none; }
   .td-co { white-space: normal; }
   .more-wrap { border: none; }
 
@@ -541,7 +550,8 @@ body.fd-open #cmp-bar { opacity: 0; pointer-events: none; }
         <button type="button" class="search-x" id="l-q-x" data-i18n-aria="clearQ" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="fb-more">
-        <button type="button" class="chip-btn" id="l-mag7" aria-pressed="false" title="AAPL, NVDA, AMZN, TSLA, MSFT, META, GOOG / GOOGL">MAG7</button>
+        <button type="button" class="chip-btn grp-btn" data-grp="mag7" aria-pressed="false" title="AAPL, NVDA, AMZN, TSLA, MSFT, META, GOOG / GOOGL">MAG7</button>
+        <button type="button" class="chip-btn grp-btn" data-grp="hyper" aria-pressed="false" title="Hyperscaler (Big 4): MSFT, AMZN, GOOG / GOOGL, META">Hyperscaler</button>
         <select class="sel" id="l-sort">
           <option value="pct" data-i18n="lSortPct"></option>
           <option value="name" data-i18n="lSortName"></option>
@@ -556,7 +566,7 @@ body.fd-open #cmp-bar { opacity: 0; pointer-events: none; }
     <div class="lk-sum" id="l-sum"></div>
     <div class="lk-card" id="l-card" hidden>
       <table class="lk-table">
-        <thead><tr><th class="c-fund" data-i18n="thFund"></th><th class="c-tk">Ticker</th><th class="c-co" data-i18n="thCo"></th><th class="c-pct num" data-i18n="thPct"></th><th class="c-date" data-i18n="asOf"></th></tr></thead>
+        <thead id="l-head"></thead>
         <tbody id="l-rows"></tbody>
       </table>
       <div class="more-wrap" id="l-more" hidden></div>
@@ -627,7 +637,9 @@ const I18N = {
     pieNote: 'กราฟวงกลมแสดง 6 อันดับแรก ที่เหลือรวมเป็น “อื่น ๆ” · ดูครบทุกรายการได้ที่มุมมองแท่ง',
     popular: 'หุ้นที่ถูกถือในหลายกองทุนที่สุด', popularHint: 'กดเพื่อดูว่ามีกองทุนไหนถือบ้าง',
     lCount: (r, f) => `${r} รายการ · ${f} กองทุน`,
-    lNone: (q, m) => `ไม่พบหุ้น / บริษัทที่ตรงกับ “${q}”${m ? ' ในกลุ่ม MAG7' : ''}`,
+    lNone: (q, m) => `ไม่พบหุ้น / บริษัทที่ตรงกับ “${q}”${m ? ' ในกลุ่ม ' + m : ''}`,
+    gCount: f => `${f} กองทุน`, gHold: g => `หุ้น ${g} ที่ถือ (%)`, gN: 'จำนวน', gSum: g => `รวม ${g} (%)`,
+    gNote: g => `“รวม ${g}” = ผลรวมสัดส่วนหุ้นกลุ่ม ${g} ใน Top 20 ของแต่ละกอง · GOOG + GOOGL นับเป็น 1 บริษัท`,
     heldBy: 'กองทุนที่ถือ', avgW: 'สัดส่วนเฉลี่ย', maxW: 'สูงสุด',
     matched: 'หุ้น / บริษัทที่ตรงกับคำค้น', matchedHint: n => `${n} ตัว · กดเพื่อดูเฉพาะตัวนั้น`,
     more: n => `แสดงเพิ่ม (เหลืออีก ${n} รายการ)`,
@@ -670,7 +682,9 @@ const I18N = {
     pieNote: 'The pie shows the top 6; the rest are grouped as “Others” · switch to Bar to see every item',
     popular: 'Most widely held stocks', popularHint: 'tap to see which funds hold them',
     lCount: (r, f) => `${r} rows · ${f} fund${f === 1 ? '' : 's'}`,
-    lNone: (q, m) => `No stock / company matches “${q}”${m ? ' in MAG7' : ''}`,
+    lNone: (q, m) => `No stock / company matches “${q}”${m ? ' in ' + m : ''}`,
+    gCount: f => `${f} fund${f === 1 ? '' : 's'}`, gHold: g => `${g} holdings (%)`, gN: 'Count', gSum: g => `${g} total (%)`,
+    gNote: g => `“${g} total” = combined weight of ${g} names within each fund’s top 20 · GOOG + GOOGL count as one company`,
     heldBy: 'Funds holding it', avgW: 'Average weight', maxW: 'Highest',
     matched: 'Matching stocks / companies', matchedHint: n => `${n} names · tap one to narrow down`,
     more: n => `Show more (${n} left)`,
@@ -738,15 +752,20 @@ const FUNDS = (RAW || []).map((f, i) => {
   return o;
 });
 
-const MAG7 = new Set(['AAPL', 'NVDA', 'AMZN', 'TSLA', 'MSFT', 'META', 'GOOG', 'GOOGL']);
-const isMag7 = tk => MAG7.has(String(tk || '').toUpperCase().split(/[.\s]/)[0]);
+const GROUPS = {
+  mag7:  { label: 'MAG7', size: 7, tickers: new Set(['AAPL', 'NVDA', 'AMZN', 'TSLA', 'MSFT', 'META', 'GOOG', 'GOOGL']) },
+  hyper: { label: 'Hyperscaler', size: 4, tickers: new Set(['MSFT', 'AMZN', 'GOOG', 'GOOGL', 'META']) },   // Big 4 cloud
+};
+const tkRoot = tk => String(tk || '').toUpperCase().split(/[.\s]/)[0];
+const inGroup = (g, tk) => !!GROUPS[g] && GROUPS[g].tickers.has(tkRoot(tk));
+const coKey = tk => { const r = tkRoot(tk); return r === 'GOOGL' ? 'GOOG' : r; };   // Alphabet counts once
 
 const S = {
   tab: 'funds',
   fq: '', ftype: '', fcls: '', fsort: 'name', sel: null, seg: 'holdings', list: [],
   cmp: [], mode: 'detail',   // funds ticked for comparison; right panel shows 'detail' or 'compare'
   chart: store.get('fhChart') === 'pie' ? 'pie' : 'bar',
-  lq: '', mag7: false, lsort: 'pct', llimit: 0, lshown: 300,
+  lq: '', grp: '', lsort: 'pct', llimit: 0, lshown: 300,
 };
 
 /* ── header ── */
@@ -1301,10 +1320,10 @@ const POPULAR = (() => {
 
 function lookupRows() {
   const q = terms(S.lq);
-  if (!q.length && !S.mag7) return null;
+  if (!q.length && !S.grp) return null;
   const rows = [];
   FUNDS.forEach(f => f.holdings.forEach(h => {
-    if (S.mag7 && !isMag7(h.ticker)) return;
+    if (S.grp && !inGroup(S.grp, h.ticker)) return;
     if (q.length && !q.every(x => h.hay.includes(x))) return;
     rows.push({ f, h });
   }));
@@ -1318,8 +1337,8 @@ const chip = (tk, co, n) =>
 
 function renderLookup() {
   $('#l-q-x').hidden = !S.lq; $('#l-kbd').hidden = !!S.lq;
-  $('#l-mag7').setAttribute('aria-pressed', S.mag7);
-  $('#l-reset').hidden = !(S.lq || S.mag7 || S.lsort !== 'pct' || S.llimit);
+  $$('.grp-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.grp === S.grp));
+  $('#l-reset').hidden = !(S.lq || S.grp || S.lsort !== 'pct' || S.llimit);
   $('#l-sort').classList.toggle('set', S.lsort !== 'pct');
   $('#l-limit').classList.toggle('set', !!S.llimit);
 
@@ -1346,7 +1365,7 @@ function renderLookup() {
   });
   const groups = [...g.values()].sort((a, b) => b.funds.size - a.funds.size);
   if (!rows.length) {
-    sum.innerHTML = `<div class="state-msg" style="padding:18px">${t('lNone', esc(S.lq), S.mag7)}</div>`;
+    sum.innerHTML = `<div class="state-msg" style="padding:18px">${t('lNone', esc(S.lq), S.grp ? GROUPS[S.grp].label : '')}</div>`;
   } else if (groups.length === 1) {
     const e = groups[0];
     const avg = e.pcts.length ? e.pcts.reduce((s, v) => s + v, 0) / e.pcts.length : null;
@@ -1359,13 +1378,16 @@ function renderLookup() {
       </div>`;
   } else {
     sum.innerHTML = `
-      <div class="lk-h">${S.mag7 ? 'MAG7' : t('matched')} <span class="hint">${t('matchedHint', groups.length)}</span></div>
+      <div class="lk-h">${S.grp ? GROUPS[S.grp].label : t('matched')} <span class="hint">${t('matchedHint', groups.length)}</span></div>
       <div class="co-chips">${groups.slice(0, 16).map(e => chip(e.ticker, e.company, e.funds.size)).join('')}</div>`;
   }
 
+  $('#l-card').hidden = !rows.length;
+  $('.lk-table').classList.toggle('grp', !!S.grp);
+  if (S.grp) return renderGroupTable(rows);
+  $('#l-head').innerHTML = `<tr><th class="c-fund">${t('thFund')}</th><th class="c-tk">Ticker</th><th class="c-co">${t('thCo')}</th><th class="c-pct num">${t('thPct')}</th><th class="c-date">${t('asOf')}</th></tr>`;
   const limited = S.llimit ? rows.slice(0, S.llimit) : rows;
   const shown = limited.slice(0, S.lshown);
-  $('#l-card').hidden = !rows.length;
   $('#l-rows').innerHTML = shown.map(({ f, h }) => `
     <tr data-id="${f.id}">
       <td class="c-fund" data-label="${t('thFund')}">
@@ -1382,8 +1404,40 @@ function renderLookup() {
   $('#l-more').innerHTML = left > 0 ? `<button type="button" class="ghost-btn" id="l-more-btn">${t('more', left.toLocaleString())}</button>` : '';
 }
 
+/* MAG7 / Hyperscaler: one row per fund, with the group's combined weight */
+function renderGroupTable(rows) {
+  const G = GROUPS[S.grp];
+  const hit = new Set(rows.map(r => r.f.id));   // funds where a group holding matches the search
+  const fr = [...hit].map(id => {
+    const f = FUNDS[id];
+    const hs = f.holdings.filter(h => inGroup(S.grp, h.ticker));
+    return { f, hs, n: new Set(hs.map(h => coKey(h.ticker))).size, sum: hs.reduce((s, h) => s + (h.pct || 0), 0) };
+  });
+  if (S.lsort === 'name') fr.sort((a, b) => a.f.name.localeCompare(b.f.name));
+  else fr.sort((a, b) => b.sum - a.sum || a.f.name.localeCompare(b.f.name));
+  $('#l-count').textContent = t('gCount', fr.length.toLocaleString());
+  if (fr.length) $('#l-sum').insertAdjacentHTML('beforeend', `<div class="g-note">${t('gNote', G.label)}</div>`);
+  $('#l-head').innerHTML = `<tr><th class="c-fund">${t('thFund')}</th><th class="c-gtk">${t('gHold', G.label)}</th><th class="c-gn num">${t('gN')}</th><th class="c-gsum num">${t('gSum', G.label)}</th><th class="c-date">${t('asOf')}</th></tr>`;
+  const limited = S.llimit ? fr.slice(0, S.llimit) : fr;
+  const shown = limited.slice(0, S.lshown);
+  $('#l-rows').innerHTML = shown.map(({ f, hs, n, sum }) => `
+    <tr data-id="${f.id}">
+      <td class="c-fund" data-label="${t('thFund')}">
+        <div class="f-code"><span class="c">${esc(f.name)}</span>${f.mnemonic ? `<span class="mn">${esc(f.mnemonic)}</span>` : ''}</div>
+        <div class="f-sub">${esc(f.underlying || f.classification)}</div>
+      </td>
+      <td class="c-gtk" data-label="${t('gHold', G.label)}"><div class="g-tks">${hs.map(h => `<span title="${esc(h.company)}"><b>${esc(tkRoot(h.ticker))}</b>${fmtPct(h.pct)}</span>`).join('')}</div></td>
+      <td class="num td-gn" data-label="${t('gN')}">${n}/${G.size}</td>
+      <td class="num td-gsum" data-label="${t('gSum', G.label)}">${fmtPct(sum)}</td>
+      <td class="td-date" data-label="${t('asOf')}">${fmtDate(f.date)}</td>
+    </tr>`).join('');
+  const left = limited.length - shown.length;
+  $('#l-more').hidden = left <= 0;
+  $('#l-more').innerHTML = left > 0 ? `<button type="button" class="ghost-btn" id="l-more-btn">${t('more', left.toLocaleString())}</button>` : '';
+}
+
 function lookupTicker(q) {
-  S.lq = q; S.mag7 = false; S.lshown = 300;
+  S.lq = q; S.grp = ''; S.lshown = 300;
   $('#l-q').value = q;
   switchTab('lookup'); renderLookup(); updateOffset(); window.scrollTo(0, 0);
 }
@@ -1398,11 +1452,11 @@ function openFundFromLookup(id) {
 const relookup = () => { S.lshown = 300; renderLookup(); updateOffset(); };
 $('#l-q').addEventListener('input', debounce(e => { S.lq = e.target.value.trim(); relookup(); }, 150));
 $('#l-q-x').onclick = () => { $('#l-q').value = ''; S.lq = ''; relookup(); $('#l-q').focus(); };
-$('#l-mag7').onclick = () => { S.mag7 = !S.mag7; relookup(); };
+$$('.grp-btn').forEach(b => b.onclick = () => { S.grp = S.grp === b.dataset.grp ? '' : b.dataset.grp; relookup(); });
 $('#l-sort').onchange = e => { S.lsort = e.target.value; relookup(); };
 $('#l-limit').onchange = e => { S.llimit = +e.target.value; relookup(); };
 $('#l-reset').onclick = () => {
-  S.lq = ''; S.mag7 = false; S.lsort = 'pct'; S.llimit = 0;
+  S.lq = ''; S.grp = ''; S.lsort = 'pct'; S.llimit = 0;
   $('#l-q').value = ''; $('#l-sort').value = 'pct'; $('#l-limit').value = '0';
   relookup();
 };
