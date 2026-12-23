@@ -15,8 +15,8 @@ try { const th = localStorage.getItem('fhTheme'); if (th === 'dark' || th === 'l
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ── Tokens (light) ── */
-:root {
+/* ── Tokens (light) — .xp-light keeps saved PNG / PDF light even in dark mode ── */
+:root, .xp-light {
   --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f1f3f6; --hover: #f4f7fc;
   --border: #e4e7ec; --border-strong: #cfd5de;
   --text: #0f1729; --text-2: #475467; --muted: #8a94a6;
@@ -413,6 +413,59 @@ body.fd-open #cmp-bar { opacity: 0; pointer-events: none; }
 .sw.unal { background: transparent !important; border: 1.5px dashed var(--border-strong); }
 .pie-wrap.hl .arc:not(.on), .pie-wrap.hl .lg-row:not(.on) { opacity: .28; }
 
+/* ── Save: PNG / PDF / copy image ── */
+.fd-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.xp-dd { position: relative; }
+.xp-btn { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--accent-fg); font-size: 12.5px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.xp-btn:hover, .xp-btn[aria-expanded="true"] { background: var(--accent-bg); border-color: var(--accent); }
+.xp-btn .ico { width: 15px; height: 15px; }
+.xp-btn .xp-chev { width: 13px; height: 13px; }
+.xp-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 70; width: 260px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-pop); padding: 4px; }
+.xp-it { display: flex; align-items: flex-start; gap: 10px; width: 100%; border: 0; background: transparent; border-radius: 7px; padding: 8px 10px; text-align: left; cursor: pointer; font-size: 13px; color: var(--text); }
+.xp-it:hover { background: var(--hover); }
+.xp-it .ico { width: 18px; height: 18px; margin-top: 1px; flex-shrink: 0; }
+.xp-it small { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
+.xp-i-png { color: var(--accent); } .xp-i-pdf { color: #d92d20; } .xp-i-copy { color: var(--text-2); }
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 900; transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+  background: var(--text); color: var(--surface); font-size: 13px; padding: 9px 16px; border-radius: 9px; box-shadow: var(--shadow-pop); transition: opacity .2s ease, transform .2s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+body.has-cmp .toast { bottom: 92px; }
+
+/* the off-screen white sheet that becomes the PNG / PDF — always the desktop layout */
+.xp-sheet { position: fixed; left: -10000px; top: 0; z-index: -1; background: #fff; color: var(--text);
+  font-family: 'Prompt', 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.45; padding: 26px 28px 20px; }
+.xp-head { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+.xp-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
+.xp-mark .ico { width: 15px; height: 15px; }
+.xp-title { font-size: 15px; font-weight: 600; }
+.xp-tag { font-size: 11px; font-weight: 500; color: var(--warn); background: var(--warn-bg); border-radius: 4px; padding: 1px 6px; }
+.xp-date { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.xp-foot { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 10.5px; line-height: 1.55; color: var(--muted); }
+.xp-foot b { font-weight: 500; color: var(--text-2); }
+.xp-sec { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 18px 0 6px; }
+.xp-sheet .fd-close, .xp-sheet .fd-acts, .xp-sheet .cf-x, .xp-sheet .fd-seg, .xp-sheet .alloc-head { display: none !important; }
+.xp-sheet .cf { grid-template-columns: 20px minmax(0, 1fr) auto !important; }
+.xp-sheet .cmp-scroll { overflow: visible; }
+.xp-sheet .ct th .thn { max-width: 120px; }
+.xp-sheet .fd-code { font-size: 21px; }
+.xp-sheet .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; margin: 14px 0 6px; }
+.xp-sheet .kpi { padding: 8px 12px; }
+.xp-sheet .kpi-v { font-size: 17px; }
+.xp-sheet .hold-grid.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; column-gap: 28px; }
+.xp-sheet .hold-grid.two .hrow:nth-child(n) { border-bottom: 1px solid var(--border); }
+.xp-sheet .hold-grid .hrow { padding: 5px 0; grid-template-columns: 22px minmax(0, 1fr) 62px; gap: 8px; }
+.xp-sheet .hold-grid .h-co { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+.xp-sheet .hold-grid .h-val { font-size: 12.5px; }
+.xp-sheet .hold-grid + .sec-note { margin-top: 6px; padding-top: 8px; }
+.xp-alloc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.xp-sheet .arow { grid-template-columns: minmax(96px, 40%) minmax(0, 1fr) 60px !important; gap: 10px !important; padding: 4px 0; }
+.xp-sheet .pie-wrap { grid-template-columns: 140px minmax(0, 1fr) !important; gap: 16px !important; }
+.xp-sheet .pie-box { width: 140px; height: 140px; margin: 0; }
+.xp-sheet .pie-center { padding: 0 26px; }
+.xp-sheet .pie-c-n { font-size: 10.5px; }
+.xp-sheet .pie-c-v { font-size: 16px; }
+.xp-sheet .lg-row { padding: 3px 6px; font-size: 12px; }
+
 /* ── Phones ── */
 @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
@@ -643,6 +696,10 @@ const I18N = {
     heldBy: 'กองทุนที่ถือ', avgW: 'สัดส่วนเฉลี่ย', maxW: 'สูงสุด',
     matched: 'หุ้น / บริษัทที่ตรงกับคำค้น', matchedHint: n => `${n} ตัว · กดเพื่อดูเฉพาะตัวนั้น`,
     more: n => `แสดงเพิ่ม (เหลืออีก ${n} รายการ)`,
+    xpSave: 'บันทึก', xp_png: 'บันทึกเป็นรูปภาพ (PNG)', xp_pngD: 'ความละเอียดสูง 3 เท่า เหมาะส่ง LINE', xp_pdf: 'บันทึกเป็น PDF', xp_pdfD: 'ขนาด A4 พร้อมพิมพ์หรือแนบอีเมล',
+    xp_copy: 'คัดลอกรูปภาพ', xp_copyD: 'วางในแชทหรืออีเมลได้ทันที', xpWorking: 'กำลังสร้างไฟล์…', xpSaved: 'บันทึกไฟล์แล้ว', xpCopied: 'คัดลอกรูปแล้ว',
+    xpFail: 'สร้างไฟล์ไม่สำเร็จ ลองอีกครั้ง (ต้องต่ออินเทอร์เน็ต)', xpNoCopy: 'เบราว์เซอร์นี้คัดลอกรูปไม่ได้ ใช้บันทึกเป็นรูปภาพแทน',
+    xpAsOf: d => `ข้อมูล ณ ${d}`, xpMade: 'สร้างจาก Fund Holdings Explorer', xpInternal: 'Internal use only',
   },
   en: {
     sub: 'Source: LSEG Refinitiv · Top 20 holdings, country and sector breakdown',
@@ -688,6 +745,10 @@ const I18N = {
     heldBy: 'Funds holding it', avgW: 'Average weight', maxW: 'Highest',
     matched: 'Matching stocks / companies', matchedHint: n => `${n} names · tap one to narrow down`,
     more: n => `Show more (${n} left)`,
+    xpSave: 'Save', xp_png: 'Save as image (PNG)', xp_pngD: 'High resolution (3×), good for LINE', xp_pdf: 'Save as PDF', xp_pdfD: 'A4 page, ready to print or email',
+    xp_copy: 'Copy image', xp_copyD: 'Paste straight into a chat or email', xpWorking: 'Creating file…', xpSaved: 'File saved', xpCopied: 'Image copied',
+    xpFail: 'Couldn’t create the file. Try again (needs internet).', xpNoCopy: 'This browser can’t copy images. Use Save as image instead.',
+    xpAsOf: d => `Data as of ${d}`, xpMade: 'Made with Fund Holdings Explorer', xpInternal: 'Internal use only',
   },
 };
 let LANG = store.get('fhLang') === 'en' ? 'en' : 'th';
@@ -887,7 +948,7 @@ function renderDetail() {
         <div class="fd-code">${esc(f.name)}</div>
         ${f.underlying ? `<div class="fd-name">${esc(f.underlying)}</div>` : ''}
       </div>
-      <button type="button" class="fd-close" aria-label="${t('close')}">${ICO_X}</button>
+      <div class="fd-acts">${xpMenu()}<button type="button" class="fd-close" aria-label="${t('close')}">${ICO_X}</button></div>
     </div>
     <div class="fd-tags">
       ${f.type ? `<span class="tag${f.type === 'ETF' ? ' etf' : ''}">${esc(f.type)}</span>` : ''}
@@ -1219,7 +1280,7 @@ function renderCompare() {
         <div class="fd-code">${t('cmpTitle', n)}</div>
         <div class="fd-name">${t('cmpSub')}</div>
       </div>
-      <button type="button" class="fd-close" aria-label="${t('close')}">${ICO_X}</button>
+      <div class="fd-acts">${xpMenu()}<button type="button" class="fd-close" aria-label="${t('close')}">${ICO_X}</button></div>
     </div>
     <div class="cmp-funds">${fundsHTML}</div>
     <div class="kpis">
@@ -1238,6 +1299,177 @@ function renderCompare() {
       <tbody>${D.rows.map(rowHTML).join('')}</tbody>
     </table></div>
     <div class="sec-note"><span>${t('cmpNote')}</span></div>`;
+}
+
+/* ═════════ Save as PNG / PDF / copy image (fund detail and compare view) ═════════
+   Libraries (html-to-image, jsPDF) load from the CDN only the first time Save is used. */
+const XP_LIB_IMG = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+const XP_LIB_PDF = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+const XP_SCALE = 3, XP_W_DETAIL = 860, XP_W_COMPARE = 900;
+const ICO_DL = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+function xpMenu() {
+  const it = (k, icon, cls) => `<button type="button" class="xp-it" role="menuitem" data-xp="${k}"><svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><span>${t('xp_' + k)}<small>${t('xp_' + k + 'D')}</small></span></button>`;
+  return `<div class="xp-dd"><button type="button" class="xp-btn" aria-haspopup="menu" aria-expanded="false">${ICO_DL}<span>${t('xpSave')}</span><svg class="ico xp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="xp-menu" role="menu" hidden>
+      ${it('png', '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>', 'xp-i-png')}
+      ${it('pdf', '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>', 'xp-i-pdf')}
+      ${it('copy', '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>', 'xp-i-copy')}
+    </div></div>`;
+}
+function xpClose() {
+  $$('.xp-menu').forEach(m => { m.hidden = true; });
+  $$('.xp-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+document.addEventListener('click', e => { if (!e.target.closest('.xp-dd')) xpClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') xpClose(); });
+
+let toastTimer = null;
+function showToast(msg) {
+  let el = $('#toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+const xpLibs = {};
+const xpLib = src => xpLibs[src] || (xpLibs[src] = new Promise((res, rej) => {
+  const sc = document.createElement('script');
+  sc.src = src; sc.onload = res;
+  sc.onerror = () => { delete xpLibs[src]; sc.remove(); rej(new Error('library failed to load: ' + src)); };
+  document.head.appendChild(sc);
+}));
+
+// Single fund: header, KPIs, all 20 holdings, then country | sector side by side (in the chart style picked on screen)
+function xpFundHTML(f) {
+  const c0 = f.countries[0], s0 = f.sectors[0];
+  const alloc = (items, key) => {
+    const label = t(key);
+    if (!items.length) return `<div><div class="xp-sec">${label}</div><div class="none">${t('noAlloc', label)}</div></div>`;
+    const total = items.reduce((s, a) => s + (a.pct || 0), 0);
+    return `<div style="min-width:0"><div class="xp-sec">${label}</div>${S.chart === 'pie' ? pieHTML(items) : barsHTML(items)}
+      <div class="sec-note"><span>${t('allocSum', label, items.length)} <b>${fmtPct(total)}</b></span></div></div>`;
+  };
+  return `
+    <div class="fd-top"><div style="min-width:0">
+      <div class="fd-code">${esc(f.name)}</div>
+      ${f.underlying ? `<div class="fd-name">${esc(f.underlying)}</div>` : ''}
+    </div></div>
+    <div class="fd-tags">
+      ${f.type ? `<span class="tag${f.type === 'ETF' ? ' etf' : ''}">${esc(f.type)}</span>` : ''}
+      ${f.mnemonic ? `<span class="tag">Mnemonic <b>${esc(f.mnemonic)}</b></span>` : ''}
+      ${f.classification ? `<span class="tag">${esc(f.classification)}</span>` : ''}
+      ${f.isin ? `<span class="tag">ISIN <b>${esc(f.isin)}</b></span>` : ''}
+      <span class="fd-asof">${t('asOf')} <b>${fmtDate(f.date)}</b></span>
+    </div>
+    <div class="kpis">
+      ${kpi('Top 10 holdings', fmtPct(f.top10))}
+      ${kpi('Top 20 holdings', fmtPct(f.top20))}
+      ${kpi(t('topCountry'), c0 ? c0.name : '—', c0 ? fmtPct(c0.pct) : '', true)}
+      ${kpi(t('topSector'), s0 ? s0.name : '—', s0 ? fmtPct(s0.pct) : '', true)}
+    </div>
+    <div class="xp-sec">Top ${f.holdings.length} holdings</div>
+    ${holdingsHTML(f)}
+    <div class="xp-alloc">${alloc(f.countries, 'allocC')}${alloc(f.sectors, 'allocS')}</div>`;
+}
+
+function xpBuild() {
+  const cmp = S.mode === 'compare' && S.cmp.length >= 2;
+  const f = FUNDS[S.sel];
+  const sheet = document.createElement('div');
+  sheet.className = 'xp-light xp-sheet';
+  sheet.style.width = (cmp ? XP_W_COMPARE : XP_W_DETAIL) + 'px';
+  const date = cmp ? $('#h-date').textContent : fmtDate(f.date);
+  sheet.innerHTML = `
+    <div class="xp-head"><span class="xp-mark">${$('.brand-mark').innerHTML}</span>
+      <span class="xp-title">Fund Holdings Explorer</span><span class="xp-tag">${t('xpInternal')}</span>
+      <span class="xp-date">${date && date !== '—' ? t('xpAsOf', date) : ''}</span></div>
+    <div class="xp-body"></div>
+    <div class="xp-foot"><b>${t('sub')}</b> · ${t('xpMade')} · ${t('xpInternal')}</div>`;
+  const body = sheet.querySelector('.xp-body');
+  if (cmp) $('#fd').childNodes.forEach(n => body.appendChild(n.cloneNode(true)));
+  else body.innerHTML = xpFundHTML(f);
+  document.body.appendChild(sheet);
+  // a wide compare table (5 funds) widens the page instead of being cut off
+  sheet.querySelectorAll('table').forEach(tb => {
+    const over = tb.scrollWidth - tb.parentElement.clientWidth;
+    if (over > 0) sheet.style.width = (parseFloat(sheet.style.width) + over + 8) + 'px';
+  });
+  const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const safe = x => String(x || '').replace(/[^A-Za-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+  const name = cmp ? `FundHoldings_Compare_${S.cmp.length}-funds_${day}` : `FundHoldings_${safe(f.name) || 'Fund'}_${day}`;
+  // safe PDF page-break points (css px from the sheet top): between sections and table rows
+  const top = sheet.getBoundingClientRect().top;
+  const breaks = [...sheet.querySelectorAll('.xp-body > *, .ct tbody tr, .combo, .xp-alloc > *, .xp-foot')].map(el => el.getBoundingClientRect().top - top);
+  return { sheet, name, breaks };
+}
+
+let xpFontCSS = null;
+async function xpRender() {
+  await xpLib(XP_LIB_IMG);
+  const job = xpBuild();
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    if (xpFontCSS == null) xpFontCSS = await htmlToImage.getFontEmbedCSS(job.sheet).catch(() => '');
+    const canvas = await htmlToImage.toCanvas(job.sheet, {
+      pixelRatio: XP_SCALE, backgroundColor: '#ffffff', fontEmbedCSS: xpFontCSS,
+      style: { position: 'static', left: '0', top: '0', zIndex: 'auto' },
+    });
+    return { ...job, canvas };
+  } finally { job.sheet.remove(); }
+}
+const xpBlob = c => new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'));
+function xpDownload(href, name) {
+  const a = document.createElement('a');
+  a.href = href; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function xpPng() {
+  const { canvas, name } = await xpRender();
+  const url = URL.createObjectURL(await xpBlob(canvas));
+  xpDownload(url, name + '.png');
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+// A4 with 10 mm margins; wide views go landscape; long content continues on the next page between rows
+async function xpPdf() {
+  const [{ canvas, name, breaks }] = await Promise.all([xpRender(), xpLib(XP_LIB_PDF)]);
+  const { jsPDF } = window.jspdf;
+  const W = canvas.width, H = canvas.height;
+  const doc = new jsPDF({ orientation: W > H * 1.05 ? 'l' : 'p', unit: 'mm', format: 'a4', compress: true });
+  const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight(), m = 10;
+  const mmPerPx = (pw - 2 * m) / W;
+  const pageH = Math.floor((ph - 2 * m) / mmPerPx);
+  const cuts = breaks.map(y => Math.round(y * XP_SCALE)).filter(y => y > 0 && y < H);
+  for (let y = 0, first = true; y < H; first = false) {
+    let end = Math.min(H, y + pageH);
+    if (end < H) { const b = cuts.filter(c => c > y + pageH * 0.4 && c <= end).pop(); if (b) end = b; }
+    const h = end - y, part = document.createElement('canvas');
+    part.width = W; part.height = h;
+    const g = part.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, h);
+    g.drawImage(canvas, 0, y, W, h, 0, 0, W, h);
+    if (!first) doc.addPage();
+    doc.addImage(part.toDataURL('image/png'), 'PNG', m, m, W * mmPerPx, h * mmPerPx, undefined, 'FAST');
+    y = end;
+  }
+  doc.save(name + '.pdf');
+}
+
+let xpBusy = false;
+function runExport(kind) {
+  if (xpBusy || (S.mode !== 'compare' && !FUNDS[S.sel])) return;
+  xpBusy = true;
+  const done = () => { xpBusy = false; };
+  showToast(t('xpWorking'));
+  if (kind === 'copy') {
+    // the clipboard call must start inside the click, so it is handed a promise of the image
+    if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)) { done(); showToast(t('xpNoCopy')); return; }
+    const img = xpRender().then(r => xpBlob(r.canvas));
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': img })])
+      .then(() => showToast(t('xpCopied')), err => { console.error('Copy image:', err); img.catch(() => {}); showToast(t('xpNoCopy')); }).finally(done);
+    return;
+  }
+  (kind === 'pdf' ? xpPdf() : xpPng())
+    .then(() => showToast(t('xpSaved')), err => { console.error('Save file:', err); showToast(t('xpFail')); }).finally(done);
 }
 
 function renderPanel() {
@@ -1290,6 +1522,10 @@ $('#fl-list').onclick = e => {
   selectFund(+r.dataset.id);
 };
 $('#fd').onclick = e => {
+  const xb = e.target.closest('.xp-btn');
+  if (xb) { const m = xb.nextElementSibling, open = m.hidden; xpClose(); m.hidden = !open; xb.setAttribute('aria-expanded', open); return; }
+  const xi = e.target.closest('[data-xp]');
+  if (xi) { xpClose(); runExport(xi.dataset.xp); return; }
   if (e.target.closest('.fd-close')) return closeSheet();
   const op = e.target.closest('[data-open]');
   if (op) { selectFund(+op.dataset.open, { scroll: true }); $('#fd').scrollTop = 0; return; }
